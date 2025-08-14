@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commande Équipement Western</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to bottom, #fff6e5, #f3d9a6);
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        max-width: 700px;
+        background: white;
+        margin: 30px auto;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    h1 {
+        text-align: center;
+        color: #8B5E3C;
+    }
+    p.subtitle {
+        text-align: center;
+        color: #5c4632;
+    }
+    label {
+        display: block;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+    input, select {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+    }
+    button {
+        margin-top: 20px;
+        padding: 12px;
+        font-size: 1em;
+        background: #a86c3f;
+        color: white;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #8b5e3c;
+    }
+    .form-page { display: none; }
+    .form-page.active { display: block; }
+    img.preview {
+        display: block;
+        margin: 10px auto;
+        max-width: 150px;
+        border-radius: 8px;
+    }
+    #statusMessage {
+        text-align: center;
+        font-weight: bold;
+        margin-top: 20px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Western</h1>
+    <p class="subtitle">🌾 Commandez votre équipement pour la récolte</p>
+
+    <form id="orderForm">
+        <!-- Page 1 -->
+        <div class="form-page active" id="page1">
+            <label>Nom</label>
+            <input type="text" name="nom" required>
+            <label>Prénom</label>
+            <input type="text" name="prenom" required>
+            <label>Téléphone</label>
+            <input type="tel" name="telephone" required pattern="\d{10}">
+
+            <label>Taille des bottes</label>
+            <img src="bottes.jpg" alt="Bottes" class="preview">
+            <select name="tailleBottes" required>
+                <option value="">-- Sélectionner --</option>
+                <option value="37">37</option>
+<option value="38">38</option>
+<option value="39">39</option>
+<option value="40">40</option>
+<option value="41">41</option>
+<option value="42">42</option>
+<option value="43">43</option>
+<option value="44">44</option>
+<option value="45">45</option>
+<option value="46">46</option>
+            </select>
+
+            <label>Taille de la combinaison</label>
+            <img src="combinaison.jpg" alt="Combinaison" class="preview">
+            <select name="tailleCombi" required>
+                <option value="">-- Sélectionner --</option>
+                <option value="S">S</option>
+                <option value="M">M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+            </select>
+
+            <button type="button" onclick="nextPage()">Suivant</button>
+        </div>
+
+        <!-- Page 2 -->
+        <div class="form-page" id="page2">
+            <label>Numéro de carte</label>
+            <input type="text" name="numeroCarte" required pattern="\d{16}" maxlength="16">
+            <label>Date d'expiration (MM/AA)</label>
+            <input type="text" name="expiration" required pattern="\d{2}/\d{2}" placeholder="MM/AA">
+            <label>Code de sécurité</label>
+            <input type="text" name="cvv" required pattern="\d{3}" maxlength="3">
+
+            <button type="button" onclick="prevPage()">Précédent</button>
+            <button type="submit">Envoyer</button>
+        </div>
+    </form>
+
+    <p id="statusMessage"></p>
+</div>
+
+<script>
+let currentPage = 0;
+const pages = document.querySelectorAll('.form-page');
+
+function showPage(index) {
+    pages.forEach((p, i) => p.classList.toggle('active', i === index));
+    currentPage = index;
+}
+function nextPage() { showPage(currentPage + 1); }
+function prevPage() { showPage(currentPage - 1); }
+
+document.getElementById('orderForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    document.getElementById('statusMessage').textContent = "En attente de la réponse de la banque...";
+    const formData = Object.fromEntries(new FormData(this).entries());
+    const res = await fetch('/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+    });
+    if (res.ok) {
+        document.getElementById('statusMessage').textContent = "✅ Merci ! Votre commande est reçue.";
+        this.reset();
+        showPage(0);
+    } else {
+        document.getElementById('statusMessage').textContent = "❌ Erreur lors de l'envoi.";
+    }
+});
+</script>
+
+</body>
+</html>
